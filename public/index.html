@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SAAD · WhatsApp Gateway</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="locked">
+    <div id="welcome">
+      <section class="panel">
+        <div class="brand row">
+          <svg viewBox="0 0 44 44">
+            <rect width="44" height="44" rx="14" fill="#4357EF" />
+            <path fill="white" d="M10 35l2-7a13 13 0 1 1 5 5z" />
+            <path fill="#4559ed" d="M24 11L15 24h6l-1 8 10-14h-7z" />
+          </svg>
+          <div><strong>SAAD</strong><small>WhatsApp Gateway</small></div>
+        </div>
+        <div id="login"></div>
+      </section>
+    </div>
+    <div id="veil" onclick="document.body.classList.remove('open')"></div>
+    <aside>
+      <div class="brand row">
+        <svg viewBox="0 0 44 44">
+          <rect width="44" height="44" rx="14" fill="#4357EF" />
+          <path fill="white" d="M10 35l2-7a13 13 0 1 1 5 5z" />
+          <path fill="#4559ed" d="M24 11L15 24h6l-1 8 10-14h-7z" />
+        </svg>
+        <div><strong>SAAD</strong><small>WhatsApp Gateway</small></div>
+      </div>
+      <nav></nav>
+      <div class="bottom">
+        <div class="row mode"></div>
+        <div class="row profile">
+          <span class="avatar">SA</span>
+          <div><b>Admin</b><small>Superadmin</small></div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div class="row">
+          <button
+            id="menu"
+            class="bare"
+            aria-label="Buka menu"
+            onclick="document.body.classList.add('open')"
+          ></button
+          ><span class="hide muted">Ruang kerja　 /</span><b id="crumb"></b>
+        </div>
+        <div class="row">
+          <button
+            id="channel"
+            class="pill green"
+            onclick="switchMode()"
+            title="Ganti tampilan WhatsApp atau simulasi"
+          >
+            WhatsApp</button
+          ><button
+            class="bare bell"
+            aria-label="Notifikasi"
+            onclick="notice()"
+          ></button
+          ><span id="quick"></span>
+        </div>
+      </header>
+      <div id="page"></div>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" hidden></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

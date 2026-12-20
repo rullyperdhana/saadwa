@@ -1,0 +1,30 @@
+{
+  "name": "saad-whatsapp-gateway",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node supervisor.mjs",
+    "check": "tsc --noEmit && node --check public/app.js && node --check supervisor.mjs",
+    "test": "node --test tests/*.test.ts",
+    "setup": "node src/setup.ts",
+    "start:test": "node supervisor.mjs --test",
+    "test:releases": "node tests/releases.mjs"
+  },
+  "dependencies": {
+    "@types/qrcode": "1.5.6",
+    "mysql2": "3.27.0",
+    "qrcode": "1.5.4",
+    "whatsapp-web.js": "1.34.8"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "puppeteer": "26.3.0"
+  }
+}

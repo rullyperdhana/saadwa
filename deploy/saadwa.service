@@ -1,0 +1,23 @@
+[Unit]
+Description=SAAD WhatsApp Gateway
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=saadwa
+Group=saadwa
+WorkingDirectory=/opt/saadwa
+Environment=HOME=/var/lib/saadwa
+Environment=SAAD_CHROME=/usr/bin/google-chrome
+ExecStart=/usr/bin/node /opt/saadwa/supervisor.mjs
+Restart=on-failure
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=60
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
