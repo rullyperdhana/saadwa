@@ -1,5 +1,10 @@
 # Riwayat perubahan
 
+## 0.4.1
+
+- Pemeriksaan GitHub memisahkan templat layanan, timer dan konfigurasi server dari berkas yang memblokir pembaruan aplikasi. Templat tetap memerlukan instalasi manual.
+- Instalasi lama perlu memperbarui peluncur secara manual sekali sebelum aktivasi melalui Pengaturan.
+
 ## 0.4.0
 
 - Pengaturan menampilkan versi aktif, revisi Git, pemeriksaan main, aktivasi dan rollback.

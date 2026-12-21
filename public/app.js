@@ -1045,6 +1045,10 @@ async function releases(op = "status", hash) {
     }
     action("Periksa GitHub", "check");
     if (remote) {
+      if (remote.deployment?.length)
+        panel.textContent +=
+          " · Konfigurasi berbeda dari instalasi awal. Tinjau manual, tidak dipasang otomatis: " +
+          remote.deployment.join(", ");
       if (remote.hash === result.active)
         panel.textContent += " · Sudah terbaru.";
       else if (remote.blocked.length)
