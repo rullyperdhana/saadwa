@@ -72,16 +72,19 @@ async function check() {
     throw Error("Riwayat main bercabang. Periksa manual.");
   });
   const paths = (
-    await git("diff", "--name-only", "--no-renames", base, hash, "--")
+    await git("diff", "--name-only", "-z", "--no-renames", base, hash, "--")
   )
-    .trim()
-    .split("\n")
+    .split("\0")
     .filter(Boolean);
+  const deployment = paths.filter((path) =>
+    /^deploy\/[a-zA-Z0-9_-]+\.(service|timer|conf)$/.test(path),
+  );
   const blocked = paths.filter(
-    (p) =>
-      !runtime.includes(p) &&
+    (path) =>
+      !runtime.includes(path) &&
+      !deployment.includes(path) &&
       !/^((docs|tests|mockup|integrations)\/|[^/]+\.md$|package(-lock)?\.json$)/.test(
-        p,
+        path,
       ),
   );
   for (const name of ["package.json", "package-lock.json"]) {
@@ -96,6 +99,7 @@ async function check() {
   return {
     hash,
     blocked,
+    deployment,
     version: JSON.parse(await read(hash, "package.json")).version,
   };
 }

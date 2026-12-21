@@ -77,11 +77,21 @@ async function until(hash, failed = false) {
 }
 try {
   await until(a);
+  for (const folder of ["deploy", "docs", "integrations"])
+    mkdirSync(source + "/" + folder);
+  save("docs/API.md", "API");
+  save("integrations/client.py", "pass");
+  const configs = ["deploy/site.conf", "deploy/web.service", "deploy/web.timer"];
+  for (const config of configs) save(config, "manual");
   save("public/app.js", "// release two");
   const b = commit();
-  assert.equal((await call("check")).remote.hash, b);
+  const { remote } = await call("check");
+  assert.equal(remote.hash, b);
+  assert.deepEqual(remote.deployment, configs);
+  assert.deepEqual(remote.blocked, []);
   assert.ok((await call("update/" + b)).restarting);
   await until(b);
+  for (const config of configs) assert.equal(existsSync(run + "/" + config), false);
   assert.ok((await call("rollback/" + a)).restarting);
   await until(a);
   save("src/server.ts", "process.exit(2)");
@@ -89,7 +99,14 @@ try {
   assert.ok((await call("update/" + bad)).restarting);
   await until(a, true);
   save("schema.sql", "-- manual");
+  save("deploy/install.sh", "exit 1");
+  save("supervisor.mjs", "process.exit(1)");
   const blocked = commit();
+  assert.deepEqual((await call("check")).remote.blocked, [
+    "deploy/install.sh",
+    "schema.sql",
+    "supervisor.mjs",
+  ]);
   assert.ok((await call("update/" + blocked)).error);
   assert.equal(readFileSync(run + "/.env", "utf8"), "test-only");
   assert.equal(git(run, "rev-parse", "HEAD"), a);
