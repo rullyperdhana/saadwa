@@ -54,6 +54,10 @@ test("API, dua perangkat, antrean, isolasi aplikasi dan pencabutan", async () =>
     (await (await call("key", { app })).json()).secret;
   const a = await token(1),
     b = await token(2);
+  const devices = (secret: string) =>
+    fetch(origin + "/api/v1/devices", {
+      headers: { authorization: "Bearer " + secret },
+    });
   const send = (secret: string, payload?: object, id?: number) =>
     fetch(origin + "/api/v1/messages" + (id ? "/" + id : ""), {
       method: id ? "GET" : "POST",
@@ -71,6 +75,11 @@ test("API, dua perangkat, antrean, isolasi aplikasi dan pencabutan", async () =>
   };
   try {
     assert.equal((await send("bad", msg)).status, 401);
+    assert.equal((await devices("bad")).status, 401);
+    const allowed = (await (await devices(b)).json()).devices;
+    assert.deepEqual(allowed.map((device: { id: number }) => device.id), [2, 3]);
+    assert.deepEqual(Object.keys(allowed[0]).sort(), ["id", "name", "online"]);
+    assert.equal(allowed[0].online, false);
     assert.equal((await send(b, msg)).status, 403);
     assert.equal((await send(a, { ...msg, to: "xyz" })).status, 400);
     assert.equal((await send(a, msg)).status, 409);
@@ -79,6 +88,7 @@ test("API, dua perangkat, antrean, isolasi aplikasi dan pencabutan", async () =>
         (await (await call("wa", { device, action: "start" })).json()).state,
         "Uji",
       );
+    assert.equal((await (await devices(a)).json()).devices[0].online, true);
     const r = await send(a, msg);
     assert.equal(r.status, 202);
     const { id } = await r.json();
@@ -90,6 +100,7 @@ test("API, dua perangkat, antrean, isolasi aplikasi dan pencabutan", async () =>
     await new Promise((r) => setTimeout(r, 1100));
     assert.equal((await (await send(a, undefined, id)).json()).status, "sent");
     await call("key", { app: 1, revoke: true });
+    assert.equal((await devices(a)).status, 401);
     assert.equal((await send(a, msg)).status, 401);
   } finally {
     for (const device of [1, 2]) {

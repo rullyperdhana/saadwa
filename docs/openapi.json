@@ -2,10 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "SAAD WhatsApp Gateway",
-    "version": "1.0.0",
-    "description": "Backend saja. Gunakan kunci terpisah per aplikasi dan koneksi privat. POST dapat mengirim WhatsApp nyata."
+    "version": "1.1.0",
+    "description": "Backend saja. Gunakan kunci terpisah per aplikasi. POST dapat mengirim WhatsApp nyata."
   },
   "servers": [
+    {
+      "url": "https://wa.appsaad.site/api/v1",
+      "description": "Backend aplikasi melalui HTTPS"
+    },
     {
       "url": "http://127.0.0.1:5053/api/v1",
       "description": "Backend di VPS SAAD atau tunnel SSH lokal pada port 5053"
@@ -17,6 +21,40 @@
     }
   ],
   "paths": {
+    "/devices": {
+      "get": {
+        "operationId": "devices",
+        "summary": "Uji kunci dan tampilkan perangkat aplikasi tanpa mengirim pesan",
+        "responses": {
+          "200": {
+            "description": "Perangkat yang diizinkan untuk kunci ini",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["devices"],
+                  "properties": {
+                    "devices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name", "online"],
+                        "properties": {
+                          "id": { "type": "integer", "minimum": 1 },
+                          "name": { "type": "string" },
+                          "online": { "type": "boolean" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Kunci tidak valid atau dicabut" }
+        }
+      }
+    },
     "/messages": {
       "post": {
         "operationId": "enqueue",

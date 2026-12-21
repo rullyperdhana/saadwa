@@ -1,4 +1,4 @@
-"""Klien lokal untuk backend Python. Tidak mengirim saat diimpor."""
+"""Klien backend Python untuk SAAD lokal atau HTTPS. Tidak mengirim saat diimpor."""
 import http.client
 import json
 import os
@@ -6,9 +6,13 @@ import uuid
 
 
 def _request(path, payload=None):
-    port = int(os.getenv("SAAD_LOCAL_PORT", "5053"))
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
-    headers = {"Host": "127.0.0.1:5053", "Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json"}
+    if os.getenv("SAAD_HTTPS") == "1":
+        conn = http.client.HTTPSConnection("wa.appsaad.site", timeout=8)
+    else:
+        port = int(os.getenv("SAAD_LOCAL_PORT", "5053"))
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
+        headers["Host"] = "127.0.0.1:5053"
     if path != "/healthz":
         headers["Authorization"] = "Bearer " + os.environ["SAAD_API_KEY"]
     try:
@@ -26,6 +30,11 @@ def _request(path, payload=None):
 def health():
     """Periksa layanan tanpa mengirim kunci atau pesan."""
     return _request("/healthz")
+
+
+def devices():
+    """Periksa kunci dan perangkat yang diizinkan tanpa mengirim pesan."""
+    return _request("/api/v1/devices")["devices"]
 
 
 def enqueue(device, phone, message, event_id):

@@ -1,13 +1,19 @@
 # REST API v1 untuk aplikasi backend
 
-Impor [OpenAPI](https://wa.appsaad.site/openapi.json) ke Postman atau generator klien. Spesifikasi juga tersedia di `docs/openapi.json`. URL publik hanya menyajikan spesifikasi dan dashboard. Jalur publik `/api/v1/` sengaja menolak akses.
+Impor [OpenAPI](https://wa.appsaad.site/openapi.json) ke Postman atau generator klien. Gunakan `https://wa.appsaad.site/api/v1` dari backend mana pun. Jangan kirim token melalui HTTP biasa. Jika memakai klien Python bawaan dari server lain, set `SAAD_HTTPS=1`.
 
 1. Daftarkan setiap sistem di Aplikasi, batasi perangkatnya, lalu buat kunci di Integrasi API → Kelola API. Simpan sebagai `SAAD_API_KEY` di backend masing-masing.
-2. Untuk backend di VPS yang sama, gunakan `http://127.0.0.1:5053`. Untuk server lain, gunakan akun SSH khusus yang hanya diizinkan meneruskan koneksi ke 127.0.0.1:5053. Verifikasi identitas host sebelum menghubungkan.
-3. Periksa `GET /healthz` tanpa kunci. Pastikan `app` bernilai `SAAD WhatsApp Gateway` dan `status` bernilai `ok`. Ini tidak menguji izin aplikasi maupun kesiapan WhatsApp.
+2. Untuk backend di VPS yang sama, koneksi lokal `http://127.0.0.1:5053/api/v1` juga tersedia.
+3. Periksa kunci dengan `GET /api/v1/devices` atau fungsi Python `devices()`. Respons hanya berisi `id`, `name`, dan `online` untuk perangkat aplikasi. HTTP 401 menandakan kunci salah atau dicabut. Tes ini tidak mengirim WhatsApp.
 4. Simpan transaksi bisnis dan UUID notifikasi dahulu. Simpan ID pekerjaan sesudah HTTP 202. Pisahkan status notifikasi dari status transaksi.
 
-Contoh tunnel dari mesin backend lain dengan akun yang sudah disiapkan:
+Uji HTTPS tanpa pengiriman dari backend yang sudah memiliki variabel lingkungan kunci:
+
+```sh
+curl -fsS -H "Authorization: Bearer $SAAD_API_KEY" https://wa.appsaad.site/api/v1/devices
+```
+
+Alternatif tunnel dari mesin backend lain dengan akun yang sudah disiapkan:
 
 ```sh
 ssh -NT -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -L 127.0.0.1:5053:127.0.0.1:5053 pengguna@host-privat
@@ -15,7 +21,7 @@ ssh -NT -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes -L 127.0.0.1:50
 
 Jika port lokal sibuk, ubah port pertama dan set `SAAD_LOCAL_PORT` untuk klien Python. Klien mempertahankan Host yang diperiksa gateway. Jalankan `python3 -c 'from integrations.saad_client import health; print(health())'` dari akar proyek untuk memeriksa koneksi saja.
 
-Gunakan dari backend pada komputer yang sama. Jangan masukkan kunci ke JavaScript, log, atau URL. Buat kunci dari Integrasi API pada kartu aplikasi pemanggil. Pilih ID perangkat yang ditampilkan dan sudah online. Kirim JSON tanpa header Origin. Cookie admin tidak berlaku untuk API ini.
+Jangan masukkan kunci ke JavaScript browser, log, atau URL. Pilih ID perangkat yang ditampilkan dan sudah online. Kirim JSON tanpa header Origin. Cookie admin tidak berlaku untuk API ini.
 
 ## Antrekan pesan
 

@@ -303,6 +303,20 @@ const server = createServer(async (req, res) => {
           ])
         )[0];
       if (!key) throw new Problem("Kunci tidak valid.", 401);
+      if (!post && path === "/api/v1/devices") {
+        const devices = await rows(
+          c,
+          "SELECT d.id,d.name FROM devices d JOIN app_devices l ON l.device_id=d.id WHERE l.app_id=? ORDER BY d.id",
+          [key.app_id],
+        );
+        return json({
+          devices: devices.map(({ id, name }) => ({
+            id,
+            name,
+            online: Boolean(info(id).sender),
+          })),
+        });
+      }
       const match = path.match(/^\/api\/v1\/messages\/(\d+)$/);
       if (!post && match) {
         const job = (

@@ -26,6 +26,10 @@ Setup membuat saad_whatsapp dan saad_local serta menulis .env dengan hak 0600. U
 4. Sebagai administrator sistem, salin unit ke /etc/systemd/system/saadwa.service. Jalankan systemctl daemon-reload dan systemctl enable --now saadwa. Periksa journalctl -u saadwa dan curl http://127.0.0.1:5053/healthz.
 5. Pertahankan binding loopback. Untuk administrasi jarak jauh gunakan tunnel privat terautentikasi, misalnya ssh -L 5053:127.0.0.1:5053 pengguna@server saat port lokal 5053 tersedia. Aplikasi memeriksa Host dan Origin, sehingga gunakan port lokal 5053. Jangan membuka port gateway ke internet.
 
+### API HTTPS publik opsional
+
+Pada wa.appsaad.site, pasang templat deploy/wa-https.conf beserta konfigurasi HTTP setelah sertifikat tersedia. Verifikasi dengan nginx -t sebelum reload. Port 5053 tetap loopback. API eksternal hanya mengizinkan jalur perangkat dan pesan lewat HTTPS, tanpa cookie admin atau Origin. Batas Nginx 10 permintaan per detik per alamat sumber dengan burst 20 berlaku di samping batas pengiriman per perangkat. Di belakang proxy, alamat sumber bisa dipakai bersama. Pastikan proxy tidak menyimpan respons API dalam cache. Setelah rollback periksa kembali konfigurasi Nginx secara manual.
+
 ## Update dan rollback
 
 - Pastikan akses baca Git melalui git ls-remote origin refs/heads/main. Lindungi main dengan review karena kode yang disetujui dapat mengakses kredensial SAAD.

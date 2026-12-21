@@ -504,6 +504,7 @@ function cards() {
                     fmt(a[2]) +
                     " terkirim</b>" +
                     btn("Kelola perangkat", "manage(" + i + ")", "gear") +
+                    btn("Integrasi API", "api(" + i + ")", "code") +
                     btn("Buka ringkasan", "filter=" + i + ";go(0)", "", "link")
                   : "<p>Kunci API</p><code>" +
                     (data.apps[i].suffix
@@ -712,26 +713,33 @@ async function sessionWA(i, action = "status") {
 }
 function api(i) {
   const a = data.apps[i];
+  const base = "https://wa.appsaad.site/api/v1";
   pop(
     apps[i][0],
-    "<p>Perangkat yang diizinkan</p>" +
+    "<p>Hubungkan backend aplikasi melalui HTTPS. Simpan kunci hanya di server aplikasi.</p>" +
+      "<b>Perangkat yang diizinkan</b><br>" +
       apps[i][1]
-        .map((j) => "#" + data.devices[j].id + " · " + devices[j][0])
+        .map((j) => "#" + data.devices[j].id + " · " + devices[j][0] + " · " + esc(data.devices[j].wa))
         .join("<br>") +
+      '<p>Uji koneksi tanpa mengirim pesan</p>' +
+      '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">curl -H "Authorization: Bearer $SAAD_API_KEY" ' +
+      base + "/devices</pre>" +
+      '<p>Pengiriman nyata, termasuk saat tampilan dalam mode simulasi</p>' +
       '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">POST ' +
-      location.origin +
-      "/api/v1/messages\nAuthorization: Bearer &lt;KUNCI&gt;\nContent-Type: application/json\n\n" +
+      base +
+      "/messages\nAuthorization: Bearer &lt;KUNCI&gt;\nContent-Type: application/json\n\n" +
       JSON.stringify(
         {
           device: data.devices[apps[i][1][0]].id,
           key: crypto.randomUUID(),
           to: "62xxxxxxxxxx",
-          message: "Pengingat laporan",
+          message: "Ada pemberitahuan baru untuk Anda.",
         },
         null,
         2,
       ) +
-      "</pre>" +
+      "</pre><p>Gunakan UUID baru per notifikasi dan penerima. Untuk percobaan ulang, pertahankan UUID dan isi yang sama.</p>" +
+      '<p><a href="https://wa.appsaad.site/openapi.json" target="_blank" rel="noopener">Buka spesifikasi OpenAPI</a></p>' +
       btn(
         a.suffix ? "Ganti kunci" : "Buat kunci",
         "changeKey(" + i + ",false)",
@@ -837,7 +845,7 @@ function add(type) {
         '">',
     ) +
       (type == 1
-        ? boxes([0])
+        ? "<p>Pilih perangkat yang boleh digunakan aplikasi ini.</p>" + boxes([])
         : type == 2
           ? field(
               "Gunakan untuk aplikasi",

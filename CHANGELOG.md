@@ -1,5 +1,10 @@
 # Riwayat perubahan
 
+## 0.5.0
+
+- Kartu aplikasi menampilkan panduan integrasi HTTPS dan pilihan perangkat eksplisit.
+- GET /api/v1/devices memeriksa kunci tanpa mengirim pesan. Klien Python, OpenAPI dan templat Nginx mendukung akses backend dari luar VPS.
+
 ## 0.4.1
 
 - Pemeriksaan GitHub memisahkan templat layanan, timer dan konfigurasi server dari berkas yang memblokir pembaruan aplikasi. Templat tetap memerlukan instalasi manual.
