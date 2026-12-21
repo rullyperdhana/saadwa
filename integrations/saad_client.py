@@ -6,11 +6,13 @@ import uuid
 
 
 def _request(path, payload=None):
-    conn = http.client.HTTPConnection("127.0.0.1", 5053, timeout=8)
-    headers = {"Authorization": "Bearer " + os.environ["SAAD_API_KEY"],
-               "Content-Type": "application/json"}
+    port = int(os.getenv("SAAD_LOCAL_PORT", "5053"))
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
+    headers = {"Host": "127.0.0.1:5053", "Content-Type": "application/json"}
+    if path != "/healthz":
+        headers["Authorization"] = "Bearer " + os.environ["SAAD_API_KEY"]
     try:
-        conn.request("POST" if payload else "GET", "/api/v1/messages" + path,
+        conn.request("POST" if payload else "GET", path,
                      json.dumps(payload) if payload else None, headers)
         response = conn.getresponse()
         data = json.loads(response.read())
@@ -21,11 +23,16 @@ def _request(path, payload=None):
         conn.close()
 
 
+def health():
+    """Periksa layanan tanpa mengirim kunci atau pesan."""
+    return _request("/healthz")
+
+
 def enqueue(device, phone, message, event_id):
     """Gunakan UUID tetap untuk satu pemberitahuan, termasuk saat mencoba ulang."""
-    return _request("", {"device": int(device), "to": phone, "message": message,
+    return _request("/api/v1/messages", {"device": int(device), "to": phone, "message": message,
                          "key": str(uuid.UUID(str(event_id)))})
 
 
 def status(job_id):
-    return _request("/" + str(int(job_id)))
+    return _request("/api/v1/messages/" + str(int(job_id)))

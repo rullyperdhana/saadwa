@@ -1,0 +1,27 @@
+[Unit]
+Description=SAAD WhatsApp Gateway
+Requires=saad-db.service
+After=network-online.target saad-db.service
+
+[Service]
+User=saadwa
+Group=saadwa
+WorkingDirectory=/opt/saadwa
+Environment=HOME=/var/lib/saadwa
+Environment=PATH=/opt/saad-runtime/node/bin:/usr/bin:/bin
+Environment=SAAD_CHROME=/opt/saad-runtime/chrome
+Environment=LD_LIBRARY_PATH=/opt/saad-runtime/libs/usr/lib/x86_64-linux-gnu:/opt/saad-runtime/libs/lib/x86_64-linux-gnu
+ExecStart=/opt/saad-runtime/node/bin/node /opt/saadwa/supervisor.mjs
+Restart=on-failure
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=60
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+CPUQuota=200%
+MemoryHigh=2G
+MemoryMax=3G
+
+[Install]
+WantedBy=multi-user.target

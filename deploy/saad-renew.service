@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew wa.appsaad.site certificate
+
+[Service]
+Type=oneshot
+ExecStart=/opt/saad-runtime/acme/bin/certbot renew --quiet --config-dir /opt/saad-runtime/certs --logs-dir /opt/saad-runtime/acme-logs --work-dir /opt/saad-runtime/acme-work --deploy-hook "/usr/bin/nginx -t && /usr/bin/nginx -s reload"

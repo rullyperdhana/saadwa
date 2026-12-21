@@ -1,0 +1,19 @@
+[Unit]
+Description=MariaDB for SAAD only
+
+[Service]
+User=saad-db
+Group=saad-db
+RuntimeDirectory=saad-db
+RuntimeDirectoryMode=0700
+ExecStart=/www/server/mysql/bin/mariadbd --no-defaults --basedir=/www/server/mysql --datadir=/var/lib/saad-db/data --socket=/run/saad-db/mysql.sock --pid-file=/run/saad-db/mysql.pid --bind-address=127.0.0.1 --port=15054 --skip-name-resolve --max-connections=20 --innodb-buffer-pool-size=128M --local-infile=0
+Restart=on-failure
+RestartSec=10
+MemoryMax=512M
+CPUQuota=50%
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

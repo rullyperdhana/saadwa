@@ -1,0 +1,208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SAAD WhatsApp Gateway",
+    "version": "1.0.0",
+    "description": "Backend saja. Gunakan kunci terpisah per aplikasi dan koneksi privat. POST dapat mengirim WhatsApp nyata."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5053/api/v1",
+      "description": "Backend di VPS SAAD atau tunnel SSH lokal pada port 5053"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/messages": {
+      "post": {
+        "operationId": "enqueue",
+        "summary": "Antrekan satu pesan WhatsApp nyata",
+        "description": "Ulangi dengan UUID dan data yang sama jika timeout. Jangan ulangi otomatis saat status unknown.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Pekerjaan baru atau pekerjaan sebelumnya untuk UUID yang sama",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Permintaan ditolak atau layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/messages/{id}": {
+      "get": {
+        "operationId": "status",
+        "summary": "Periksa status pekerjaan milik aplikasi ini",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "sent berarti WhatsApp Web mengembalikan ID, belum menjamin penerimaan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Permintaan ditolak atau layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Message": {
+        "type": "object",
+        "required": [
+          "device",
+          "key",
+          "to",
+          "message"
+        ],
+        "properties": {
+          "device": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "ID perangkat online yang diizinkan"
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID tetap per kejadian dan penerima"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{7,14}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "JobStatus": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sending",
+              "sent",
+              "failed",
+              "unknown",
+              "cancelled"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}
