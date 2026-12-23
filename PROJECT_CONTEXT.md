@@ -1,6 +1,8 @@
 # SAAD WhatsApp Gateway
 
-Acuan awal pemisahan adalah [saadwa](https://github.com/rullyperdhana/saadwa) pada main, commit 8144de4, v0.4.0. Periksa /healthz dan Pengaturan untuk revisi aktif. Peluncur dapat menjalankan revisi berbeda dari HEAD.
+[Konteks](PROJECT_CONTEXT.md) · [Keputusan](DECISIONS.md) · [Log sesi](SESSION_LOG.md) · [Migrasi MacBook](MIGRATION.md) · [Pemulihan](RECOVERY.md) · [Perubahan](CHANGELOG.md) · [Rencana](ROADMAP.md) · [Integrasi](INTEGRATION.md)
+
+Acuan awal pemisahan adalah [saadwa](https://github.com/rullyperdhana/saadwa) pada main, commit 8144de4, v0.4.0. Saat dokumentasi migrasi disusun, main berada di c9f7d4d dan package.json menunjukkan v0.5.0. Periksa /healthz dan Pengaturan untuk revisi aktif. Peluncur dapat menjalankan revisi berbeda dari HEAD.
 
 | Lingkungan | Port HTTP loopback | Database MySQL | Konfigurasi |
 |---|---|---|---|

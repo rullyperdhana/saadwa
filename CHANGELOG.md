@@ -1,5 +1,9 @@
 # Riwayat perubahan
 
+## Dokumentasi setelah 0.5.0
+
+Ditambahkan catatan keputusan, log sesi, panduan migrasi dan pemulihan. Kontrak kedua proyek diselaraskan dengan API v1 tanpa perubahan runtime.
+
 ## 0.5.0
 
 - Kartu aplikasi menampilkan panduan integrasi HTTPS dan pilihan perangkat eksplisit.

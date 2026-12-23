@@ -1,4 +1,14 @@
-# SAAD WhatsApp Gateway v0.4.0
+# SAAD WhatsApp Gateway
+
+## v0.5.0
+
+Integrasi HTTPS per aplikasi dan pemeriksaan GET /api/v1/devices tanpa pesan. Lihat [API](docs/API.md) dan [spesifikasi](docs/openapi.json).
+
+## v0.4.1
+
+Pembaruan templat layanan diberi pemberitahuan manual. Tinjau peluncur instalasi lama sebelum aktivasi.
+
+## v0.4.0
 
 Rilis GitHub pertama. Setelah masuk pilih **Pengaturan → Periksa GitHub**. Tombol rollback tersedia sesudah satu aktivasi berhasil. Rilis ini tidak memerlukan perubahan tabel dari v0.3.0.
 
